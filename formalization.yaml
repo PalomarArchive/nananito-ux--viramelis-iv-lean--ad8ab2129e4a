@@ -24,38 +24,18 @@ sources:
     type: paper
     location: "Sections 2-9, exact scoped mathematical statements in Challenge.lean"
     relationship: formalizes
-    note: "The comparison covers 48 principal mathematical declarations. The paper's historical account, empirical claims, reanalysis of reported studies and proposed research protocol are outside the comparison."
+    note: "The comparison covers 40 principal mathematical declarations. Eight binary-decoding and two-trait coordination statements are retained as supporting lemmas, outside the selected comparison scope. The paper's historical account, empirical claims, reanalysis of reported studies and proposed research protocol are outside the comparison."
     license: CC-BY-4.0
     author_endorsement: participated
 classification:
   arxiv: [math.DS, cs.GT]
   msc2020: ["34A36", "34C23", "91A22"]
 status:
-  scope: "The 48 compared Solution declarations and their dependencies contain zero proof holes. Challenge is a standalone independent specification with 48 intentional theorem holes. AuditAll checks 1286 distinct mathematical declarations in the substantive development."
+  scope: "All 48 Solution wrappers and their dependencies contain zero proof holes; 40 are selected for the principal comparison. Challenge is a standalone independent specification with 48 intentional theorem holes, including eight supporting statements outside the selected comparison. AuditAll checks 1286 distinct mathematical declarations in the substantive development."
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: [propext, Classical.choice, Quot.sound]
   main_results:
-    - declaration: PalomarIV.accuracy_formula
-      file: Solution.lean
-      sorry_count: 0
-      axioms: [propext, Classical.choice, Quot.sound]
-      comparator_config: comparator.json
-    - declaration: PalomarIV.accuracy_robust_iff
-      file: Solution.lean
-      sorry_count: 0
-      axioms: [propext, Classical.choice, Quot.sound]
-      comparator_config: comparator.json
-    - declaration: PalomarIV.restricted_disagreement_formula
-      file: Solution.lean
-      sorry_count: 0
-      axioms: [propext, Classical.choice, Quot.sound]
-      comparator_config: comparator.json
-    - declaration: PalomarIV.unrestricted_disagreement_formula
-      file: Solution.lean
-      sorry_count: 0
-      axioms: [propext, Classical.choice, Quot.sound]
-      comparator_config: comparator.json
     - declaration: PalomarIV.escalation_unique_nash
       file: Solution.lean
       sorry_count: 0
@@ -106,11 +86,6 @@ status:
       sorry_count: 0
       axioms: [propext, Classical.choice, Quot.sound]
       comparator_config: comparator.json
-    - declaration: PalomarIV.coordination_general_classification
-      file: Solution.lean
-      sorry_count: 0
-      axioms: [propext, Classical.choice, Quot.sound]
-      comparator_config: comparator.json
     - declaration: PalomarIV.shooting_critical_parameter_spec
       file: Solution.lean
       sorry_count: 0
@@ -147,16 +122,6 @@ status:
       axioms: [propext, Classical.choice, Quot.sound]
       comparator_config: comparator.json
     - declaration: PalomarIV.critical_lower_small_period_exists
-      file: Solution.lean
-      sorry_count: 0
-      axioms: [propext, Classical.choice, Quot.sound]
-      comparator_config: comparator.json
-    - declaration: PalomarIV.joint_optimal_exact
-      file: Solution.lean
-      sorry_count: 0
-      axioms: [propext, Classical.choice, Quot.sound]
-      comparator_config: comparator.json
-    - declaration: PalomarIV.bundled_zero_frequency
       file: Solution.lean
       sorry_count: 0
       axioms: [propext, Classical.choice, Quot.sound]
@@ -217,11 +182,6 @@ status:
       axioms: [propext, Classical.choice, Quot.sound]
       comparator_config: comparator.json
     - declaration: PalomarIV.shooting_critical_parameter_limit_at_height
-      file: Solution.lean
-      sorry_count: 0
-      axioms: [propext, Classical.choice, Quot.sound]
-      comparator_config: comparator.json
-    - declaration: PalomarIV.adversarial_route_convergence
       file: Solution.lean
       sorry_count: 0
       axioms: [propext, Classical.choice, Quot.sound]
@@ -300,9 +260,11 @@ fidelity:
     distributions and the exact equal cue mixture and randomized fee experiment
     model. The paper's historical interpretation, literature claims, empirical
     contrasts, proposed experimental design and statistical planning are not
-    formalized as experimental evidence. Only the 48 named comparison
-    declarations constitute the proposed Comparator scope; other checked results
-    remain in the supporting development. README.md describes each comparison.
+    formalized as experimental evidence. Only the 40 named principal declarations constitute the proposed Comparator
+    scope. The eight independently checked binary-decoding and coordination
+    wrappers are supporting results, not claimed as separate principal
+    contributions. All other checked results remain in the supporting
+    development. README.md distinguishes the compared and supporting statements.
 review:
   status: self-assessed
   notes: "Lean kernel replay and axiom audits. Independent registry machine verification requested only after local and CI checks pass."

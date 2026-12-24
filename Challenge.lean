@@ -14,7 +14,7 @@ public import Mathlib.Topology.Order.IntermediateValue
 open Set Filter MeasureTheory
 open scoped BigOperators Topology ENNReal
 noncomputable section
-/-! Independent statement of the mathematical core of VIRAMELIS IV (Hexagon 2612.00588v2). All model definitions are explicit; only the compared theorems use intentional statement holes. -/
+/-! Independent statement of the mathematical core of VIRAMELIS IV (Hexagon 2612.00588v2). All model definitions are explicit; the 48 independent statement wrappers use intentional statement holes. The 40 principal targets are selected in comparator.json. The five binary-decoding and three two-trait coordination statements are supporting lemmas, not principal comparison targets. -/
 namespace PalomarModel
 /-- Bayes-optimal equally likely binary-state decoding accuracy from the two conditional observation rows. -/
 def accuracy (p q t0 t1 : ℝ) : ℝ :=
