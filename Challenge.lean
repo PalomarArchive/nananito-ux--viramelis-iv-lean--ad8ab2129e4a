@@ -354,13 +354,15 @@ def fullFilippovNormal (a b k x m B : ℝ) : Prop :=
   (m<a → B=inactiveB k m) ∧ (a<m → B=activeB b k x m) ∧
   (m=a → activeB b k x m ≤ B ∧ B ≤ inactiveB k m)
 
+theorem slidingRealContinuousSMul : ContinuousSMul ℝ ℝ := inferInstance
+
 /-- Periodic solution of the stated one-sided Filippov dynamics with a genuine active excursion and nonzero terminal sliding interval. -/
 def slidingPeriodicSolution (a b _H c k η P : ℝ) (x m B : ℝ→ℝ) : Prop :=
   0<P ∧ Continuous x ∧ Continuous m ∧
   (∀ t,x (t+P)=x t ∧ m (t+P)=m t) ∧
   (∀ t,0<x t ∧ x t<1 ∧ a≤m t ∧ m t<b) ∧
-  (∀ t,HasDerivWithinAt x (X (x t)*fullF a c (m t)) (Ioi t) t) ∧
-  (∀ t,HasDerivWithinAt m (η*M (m t)*B t) (Ioi t) t) ∧
+  (∀ t,@HasDerivWithinAt ℝ _ ℝ _ _ _ slidingRealContinuousSMul x (X (x t)*fullF a c (m t)) (Ioi t) t) ∧
+  (∀ t,@HasDerivWithinAt ℝ _ ℝ _ _ _ slidingRealContinuousSMul m (η*M (m t)*B t) (Ioi t) t) ∧
   (∀ t,fullFilippovNormal a b k (x t) (m t) (B t)) ∧
   (m 0=a ∧ x 0=shootingF b k a) ∧
   (∃ t∈Ioo 0 P,a<m t) ∧ ∃ U∈Ioo 0 P,∀ t∈Icc U P,m t=a
