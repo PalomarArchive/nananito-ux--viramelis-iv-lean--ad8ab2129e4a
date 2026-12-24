@@ -1,0 +1,308 @@
+version: "v0.4"
+project:
+  name: "VIRAMELIS IV - The Manipulation Paradox"
+  description: >-
+    The mathematical core of Viktor Diakin's fourth VIRAMELIS article is formalized
+    using explicit binary-decision rules, smooth and absolutely continuous
+    Filippov evolutionary dynamics, finite strategic games and adaptive parity
+    queries, measurable population laws and optional verification payoffs.
+    The actual unique sliding-cycle threshold is proved infinitely differentiable
+    in the three physical parameters, with a strictly positive cost derivative.
+    Actual minimal-period nonlinear orbits, finite-time local capture of a sliding
+    cycle, both identification and nonidentification of responsive population
+    types, the sharp grid error, and the sharp restored-access demand envelope
+    are included. The compared declarations carry their precise model premises.
+    This is not a formalization of the historical interpretation or a report of
+    an empirical experiment.
+  authors: ["Viktor Diakin"]
+  responsible_maintainers: ["Viktor Diakin"]
+  license: CC-BY-4.0
+sources:
+  - title: "The Manipulation Paradox: Evolutionary Origins, Escalation and Collapse of Autonomous Cognition"
+    authors: ["Viktor Diakin"]
+    id: "https://hexagonmath.org/2612.00588v2"
+    type: paper
+    location: "Sections 2-9, exact scoped mathematical statements in Challenge.lean"
+    relationship: formalizes
+    note: "The comparison covers 48 principal mathematical declarations. The paper's historical account, empirical claims, reanalysis of reported studies and proposed research protocol are outside the comparison."
+    license: CC-BY-4.0
+    author_endorsement: participated
+classification:
+  arxiv: [math.DS, cs.GT]
+  msc2020: ["34A36", "34C23", "91A22"]
+status:
+  scope: "The 48 compared Solution declarations and their dependencies contain zero proof holes. Challenge is a standalone independent specification with 48 intentional theorem holes. AuditAll checks 1286 distinct mathematical declarations in the substantive development."
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+  main_results:
+    - declaration: PalomarIV.accuracy_formula
+      file: Solution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator.json
+    - declaration: PalomarIV.accuracy_robust_iff
+      file: Solution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator.json
+    - declaration: PalomarIV.restricted_disagreement_formula
+      file: Solution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator.json
+    - declaration: PalomarIV.unrestricted_disagreement_formula
+      file: Solution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator.json
+    - declaration: PalomarIV.escalation_unique_nash
+      file: Solution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator.json
+    - declaration: PalomarIV.sharp_restoration_population
+      file: Solution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator.json
+    - declaration: PalomarIV.measure_grid_global_physical
+      file: Solution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator.json
+    - declaration: PalomarIV.observable_law_iff_curves
+      file: Solution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator.json
+    - declaration: PalomarIV.smooth_omitted_direction_supremum
+      file: Solution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator.json
+    - declaration: PalomarIV.perfect_extinct_equilibrium_limit
+      file: Solution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator.json
+    - declaration: PalomarIV.perfect_upper_equilibrium_limit
+      file: Solution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator.json
+    - declaration: PalomarIV.perfect_lower_equilibrium_limit
+      file: Solution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator.json
+    - declaration: PalomarIV.perfect_critical_all_interior_limits
+      file: Solution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator.json
+    - declaration: PalomarIV.randomized_partial_parity_bound
+      file: Solution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator.json
+    - declaration: PalomarIV.coordination_general_classification
+      file: Solution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator.json
+    - declaration: PalomarIV.shooting_critical_parameter_spec
+      file: Solution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator.json
+    - declaration: PalomarIV.article_critical_cost_derivative
+      file: Solution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator.json
+    - declaration: PalomarIV.article_ac_attracting_cycle
+      file: Solution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator.json
+    - declaration: PalomarIV.ac_upper_attracting_complete
+      file: Solution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator.json
+    - declaration: PalomarIV.ac_lower_attracting_complete
+      file: Solution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator.json
+    - declaration: PalomarIV.article_joint_critical_smooth_on_domain
+      file: Solution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator.json
+    - declaration: PalomarIV.critical_upper_small_period_exists
+      file: Solution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator.json
+    - declaration: PalomarIV.critical_lower_small_period_exists
+      file: Solution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator.json
+    - declaration: PalomarIV.joint_optimal_exact
+      file: Solution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator.json
+    - declaration: PalomarIV.bundled_zero_frequency
+      file: Solution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator.json
+    - declaration: PalomarIV.listener_best
+      file: Solution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator.json
+    - declaration: PalomarIV.sender_step
+      file: Solution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator.json
+    - declaration: PalomarIV.measure_restoration_envelope
+      file: Solution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator.json
+    - declaration: PalomarIV.measure_uniform_fee_rate
+      file: Solution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator.json
+    - declaration: PalomarIV.measure_linked_fee_invasion
+      file: Solution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator.json
+    - declaration: PalomarIV.option_arbitrary_component_count
+      file: Solution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator.json
+    - declaration: PalomarIV.geometric_cutoff_exact
+      file: Solution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator.json
+    - declaration: PalomarIV.local_listener_step
+      file: Solution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator.json
+    - declaration: PalomarIV.local_sender_step
+      file: Solution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator.json
+    - declaration: PalomarIV.full_vector_exact_error
+      file: Solution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator.json
+    - declaration: PalomarIV.demand_projection
+      file: Solution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator.json
+    - declaration: PalomarIV.shooting_critical_parameter_limit_at_height
+      file: Solution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator.json
+    - declaration: PalomarIV.adversarial_route_convergence
+      file: Solution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator.json
+    - declaration: PalomarIV.parity_any_score_error
+      file: Solution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator.json
+    - declaration: PalomarIV.perfect_low_k_extinction
+      file: Solution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator.json
+    - declaration: PalomarIV.ac_below_threshold_wall_escape
+      file: Solution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator.json
+    - declaration: PalomarIV.article_ac_high_verification_cost
+      file: Solution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator.json
+    - declaration: PalomarIV.article_ac_equal_height_regime
+      file: Solution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator.json
+    - declaration: PalomarIV.article_critical_cost_positive
+      file: Solution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator.json
+    - declaration: PalomarIV.article_ac_lower_low_k_strict_crossing
+      file: Solution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator.json
+    - declaration: PalomarIV.article_ac_upper_high_k_strict_crossing
+      file: Solution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator.json
+    - declaration: PalomarIV.sharp_grid_gap
+      file: Solution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator.json
+    - declaration: PalomarIV.sliding_periodic_orbit_unique
+      file: Solution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator.json
+automation:
+  methods:
+    - method: agent
+      models: ["OpenAI ChatGPT Dots (Nova Neyronovna; underlying model identifier unavailable)"]
+      framework: ChatGPT
+      tool_setup: "Lean 4.36.0, pinned Mathlib, independent statement file, exact declared mathematical models, staged kernel checks and axiom audits."
+  notes: "AI-assisted formalization under the author's direction. No independent human peer review or scientific novelty assertion is made."
+fidelity:
+  divergences: >-
+    All compared statements use exact model definitions with their explicit
+    hypotheses. The perfect-signal dynamics are stated for smooth interior
+    solutions and the imperfect-signal results for the specified absolutely
+    continuous Filippov solutions or one-sided periodic solutions. The small
+    period statement uses actual minimal first returns; the critical parameter
+    is the unique connection defined by the rescaled shooting equations on the
+    open physical domain. Query randomization is a finite mixture of adaptive
+    trees; the depth cutoff describes the prescribed local invasions, not
+    arbitrary evolutionary convergence. Identification uses exact population
+    curves at positive decreasing slopes tending to zero. The grid theorem
+    assumes a measurable physical probability mixture and the displayed grid
+    coverage; integrability of the bounded surplus is derived. The restored-access bound applies to measurable conditional effort
+    distributions and the exact equal cue mixture and randomized fee experiment
+    model. The paper's historical interpretation, literature claims, empirical
+    contrasts, proposed experimental design and statistical planning are not
+    formalized as experimental evidence. Only the 48 named comparison
+    declarations constitute the proposed Comparator scope; other checked results
+    remain in the supporting development. README.md describes each comparison.
+review:
+  status: self-assessed
+  notes: "Lean kernel replay and axiom audits. Independent registry machine verification requested only after local and CI checks pass."
