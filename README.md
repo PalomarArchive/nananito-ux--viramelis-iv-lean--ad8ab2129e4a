@@ -6,7 +6,7 @@ This is a substantive Lean formalization of the mathematical models in Sections 
 
 ## Independent comparison surface
 
-All 48 statement wrappers (40 principal comparison targets and eight supporting statements) are stated in `Challenge.lean`, which imports only Lean/Mathlib and gives the relevant mathematical definitions independently. The matching declarations in `Solution.lean` invoke the audited proofs, with identical hypotheses and conclusions. For deterministic structural comparison, the non-recursive model definitions are repeated independently in both files under `PalomarModel` in the same declaration order. The original finite query model is retained under `ViramelisIV` and independently defined in Challenge. Each Solution wrapper type-checks directly against its original audited theorem by definitional equality; no hypotheses or conclusions are weakened. The deliberate statement holes occur only in Challenge; no proof imports it. The eight supporting wrappers are intentionally excluded from `comparator.json`; they remain proved in Solution. All substantive proof modules are unchanged, and the supporting theorems are audited by `AuditAll.lean`.
+All 48 statement wrappers (37 principal comparison targets and eleven supporting statements) are stated in `Challenge.lean`, which imports only Lean/Mathlib and gives the relevant mathematical definitions independently. The matching declarations in `Solution.lean` invoke the audited proofs, with identical hypotheses and conclusions. For deterministic structural comparison, the non-recursive model definitions are repeated independently in both files under `PalomarModel` in the same declaration order. The original finite query model is retained under `ViramelisIV` and independently defined in Challenge. Each Solution wrapper type-checks directly against its original audited theorem by definitional equality; no hypotheses or conclusions are weakened. The deliberate statement holes occur only in Challenge; no proof imports it. The eleven supporting wrappers are intentionally excluded from `comparator.json`; they remain proved in Solution. All substantive proof modules are unchanged, and the supporting theorems are audited by `AuditAll.lean`.
 
 | Paper section | Compared declaration | Exact mathematical scope |
 |---|---|---|
@@ -31,9 +31,6 @@ All 48 statement wrappers (40 principal comparison targets and eight supporting 
 | 3.3 | `PalomarIV.article_critical_cost_positive` | The actual derivative with respect to the cost parameter exists and is strictly positive. |
 | 3.3 | `PalomarIV.article_ac_lower_low_k_strict_crossing` | At and below the lower parameter threshold (nonnegative k), every such AC solution strictly enters the upper region. |
 | 3.3 | `PalomarIV.article_ac_upper_high_k_strict_crossing` | Above the center threshold and at or above the specified upper cutoff, every such AC solution strictly enters the lower region. |
-| 6.1 | `PalomarIV.randomized_partial_parity_bound` | A finite randomized mixture of adaptive observation trees with fewer than d distinct queries cannot beat error p. |
-| 6.1 | `PalomarIV.full_vector_exact_error` | The full parity decoder attains error epsilon. |
-| 6.1 | `PalomarIV.parity_any_score_error` | Under the stated binary-channel error assumptions, any randomized score of an adaptive trace has error at least epsilon. |
 | 6.2 | `PalomarIV.escalation_unique_nash` | The finite two-payoff escalation game has exactly the displayed mixed Nash equilibrium. |
 | 6.2 | `PalomarIV.listener_best` | At positive sender depth, the unique listener best response is matching capacity under the strict cost inequality. |
 | 6.2 | `PalomarIV.sender_step` | At positive listener capacity, the unique unrestricted sender best response is the next depth under the strict cost inequality. |
@@ -53,7 +50,7 @@ All 48 statement wrappers (40 principal comparison targets and eight supporting 
 
 ### Supporting statements (not selected for registry comparison)
 
-The binary-decoding formulas and two-trait coordination calculations clarify the paper’s models. They are retained as supporting lemmas, rather than presented as separate principal contributions. Their statements and proofs are unchanged.
+The binary-decoding formulas, two-trait coordination calculations, and adaptive parity results clarify the paper’s models. They are retained as supporting lemmas, rather than presented as separate principal contributions. Their statements and proofs are unchanged.
 
 | Paper section | Supporting declaration | Exact mathematical scope |
 |---|---|---|
@@ -65,6 +62,9 @@ The binary-decoding formulas and two-trait coordination calculations clarify the
 | 5.1 | `PalomarIV.coordination_general_classification` | Interior trajectories on the opposite-side zero-entropy level converge to the saddle; others fix one of the two corners. |
 | 5.2 | `PalomarIV.bundled_zero_frequency` | Strict rare-bundle fitness advantage iff its assortment-adjusted benefit exceeds total costs. |
 | 5.3 | `PalomarIV.adversarial_route_convergence` | A sufficiently strong sustained independent advantage for request checking leads both complementary traits to fixation. |
+| 6.1 | `PalomarIV.randomized_partial_parity_bound` | A finite randomized mixture of adaptive observation trees with fewer than d distinct queries cannot beat error p. |
+| 6.1 | `PalomarIV.full_vector_exact_error` | The full parity decoder attains error epsilon. |
+| 6.1 | `PalomarIV.parity_any_score_error` | Under the stated binary-channel error assumptions, any randomized score of an adaptive trace has error at least epsilon. |
 
 ### Fidelity and limitations
 
@@ -74,7 +74,7 @@ The binary-decoding formulas and two-trait coordination calculations clarify the
 * Measure identification and omitted directions: the law equivalence uses the displayed measurable type coordinates, finite measures, positive nonincreasing slopes approaching zero, and exact population curves. The omitted-direction proof is a constructive smooth-density argument in the feasible open triangle. It is not a statistical guarantee from noisy or finite samples.
 * Optional verification: the physical grid theorem assumes measurable encounter parameters in their physical range and derives integrability of the bounded optional surplus, and the sharpness construction is single-type. The restored-access bound is proved for arbitrary measurable nonnegative conditional effort distributions with the paper's equally weighted cue qualities and uniform fee protocol. The 30% to 82.5% example is a conditional mathematical prediction, not a measured effect.
 
-The publication's contextual narrative, historical interpretation, literature claims, reported third-party studies and proposed research protocol are outside the formal comparison. Only the 40 principal declarations are submitted for registry comparison. The eight supporting wrappers and all other supporting mathematical results remain in the audited code; no separate registry verification is asserted for them in this submission.
+The publication's contextual narrative, historical interpretation, literature claims, reported third-party studies and proposed research protocol are outside the formal comparison. Only the 37 principal declarations are submitted for registry comparison. The eleven supporting wrappers and all other supporting mathematical results remain in the audited code; no separate registry verification is asserted for them in this submission.
 
 ## Reproduce
 
@@ -89,7 +89,7 @@ lake build Challenge
 lake env lean -DwarningAsError=true AuditAll.lean
 ```
 
-The development has 485 substantive Lean modules and 1,286 distinct audited declarations (1,287 individual axiom checks in the original staged logs, one repeated). The permitted axioms are `propext`, `Classical.choice`, and `Quot.sound`. The independent Challenge intentionally contains 48 unproved statement declarations; Solution and the supporting proof modules do not. The Palomar Comparator configuration specifies 40 exact principal comparison declarations; eight further checked wrappers remain supporting statements outside that selected scope.
+The development has 485 substantive Lean modules and 1,286 distinct audited declarations (1,287 individual axiom checks in the original staged logs, one repeated). The permitted axioms are `propext`, `Classical.choice`, and `Quot.sound`. The independent Challenge intentionally contains 48 unproved statement declarations; Solution and the supporting proof modules do not. The Palomar Comparator configuration specifies 37 exact principal comparison declarations; eleven further checked wrappers remain supporting statements outside that selected scope.
 
 This formalization was produced with AI assistance (OpenAI ChatGPT Dots, Nova Neyronovna) under Viktor Diakin's direction. The formalized results are attributed to the human author; AI assistance is disclosed. Machine verification, including any subsequent Palomar automated editorial review, is not independent human peer review or a novelty certificate.
 
