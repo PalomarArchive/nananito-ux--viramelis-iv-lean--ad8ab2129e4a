@@ -15,7 +15,7 @@ open Set Filter MeasureTheory
 open scoped BigOperators Topology ENNReal
 noncomputable section
 /-! Independent statement of the mathematical core of VIRAMELIS IV (Hexagon 2612.00588v2). All model definitions are explicit; only the compared theorems use intentional statement holes. -/
-namespace ViramelisIV
+namespace PalomarModel
 /-- Bayes-optimal equally likely binary-state decoding accuracy from the two conditional observation rows. -/
 def accuracy (p q t0 t1 : ℝ) : ℝ :=
   (max t0 (1-p-q+t1) + max (p-t0) (q-t1) +
@@ -118,13 +118,16 @@ def gameValue {A B : Type*} [Fintype A] [Fintype B] (W : A → B → ℝ)
 def levelWeights (n : ℕ) (k : Fin (n+2)) (q : ℝ) (i : Fin (n+2)) : ℝ :=
   (if i=0 then 0 else q) + if i=k then 1-(n+1)*q else 0
 
+theorem dWeightsIndex (n : ℕ) : 1 < n+2 := Nat.succ_lt_succ (Nat.zero_lt_succ n)
+theorem rWeightsIndex (n : ℕ) : n+1 < n+2 := Nat.lt_succ_self (n+1)
+
 /-- Proposed sender distribution at the finite escalation equilibrium. -/
 def dWeights (n : ℕ) (p eps β : ℝ) : Fin (n+2) → ℝ :=
-  levelWeights n ⟨1,by omega⟩ (β/(p-eps))
+  levelWeights n ⟨1,dWeightsIndex n⟩ (β/(p-eps))
 
 /-- Proposed listener distribution at the finite escalation equilibrium. -/
 def rWeights (n : ℕ) (p eps α : ℝ) : Fin (n+2) → ℝ :=
-  levelWeights n ⟨n+1,by omega⟩ (α/(p-eps))
+  levelWeights n ⟨n+1,rWeightsIndex n⟩ (α/(p-eps))
 
 /-- Sender payoff matrix for levels 0 through n+1. -/
 def senderMatrix (n : ℕ) (p eps α : ℝ) (d r : Fin (n+2)) : ℝ :=
@@ -140,27 +143,6 @@ def mixedNash {A B : Type*} [Fintype A] [Fintype B] (U V : A → B → ℝ)
   probabilityVector u ∧ probabilityVector v ∧
   (∀ a, rowValue U v a ≤ gameValue U u v) ∧
   (∀ b, colValue V u b ≤ gameValue V u v)
-
-/-- A length-d Boolean vector of observable trace coordinates. -/
-def TraceBits (d : ℕ) := Fin d → Bool
-
-/-- Parity of the number of true trace bits. -/
-def bitParity {d : ℕ} (z : TraceBits d) : ℕ :=
-  (∑ i, if z i then 1 else 0) % 2
-
-/-- Finite deterministic binary query tree; each internal node queries a coordinate and selects a branch. -/
-inductive AdaptiveQuery (d : ℕ) where
-  | stop : AdaptiveQuery d
-  | ask : Fin d → AdaptiveQuery d → AdaptiveQuery d → AdaptiveQuery d
-
-/-- Ordered list of query coordinates and their observed Boolean values along the realized branch. -/
-def observedTrace {d : ℕ} (z : TraceBits d) : AdaptiveQuery d → List (Fin d × Bool)
-  | .stop => []
-  | .ask i l r => (i,z i) :: (if z i then observedTrace z r else observedTrace z l)
-
-/-- Set of distinct coordinates appearing in a realized query transcript. -/
-def seen {d : ℕ} (t : List (Fin d × Bool)) : Finset (Fin d) :=
-  (t.map Prod.fst).toFinset
 
 /-- Depth-i detectable benefit with geometric decay. -/
 def geometricBenefit (δ θ : ℝ) (i : ℕ) : ℝ := δ*θ^(i-1)
@@ -271,32 +253,6 @@ def perfectXVel (c x m : ℝ) : ℝ := X x*(m*(1-m)/2-c)
 /-- Manipulation-intensity derivative for a perfect private signal. -/
 def perfectMVel (η k x m : ℝ) : ℝ := η*M m*activeB (1/2) k x m
 
-/-- Boolean trace vectors with a fixed parity. -/
-def ParityClass (d b : ℕ) := {z : TraceBits d // bitParity z = b}
-instance (d b : ℕ) : Fintype (ParityClass d b) := by
-  classical
-  unfold ParityClass TraceBits
-  infer_instance
-
-/-- Average randomized score over a uniformly chosen parity class. -/
-def uniformTraceScore {d : ℕ} (t : AdaptiveQuery d) (b : ℕ)
-    (score : List (Fin d × Bool) → ℝ) : ℝ :=
-  (∑ z : ParityClass d b, score (observedTrace z.val t)) /
-    (Fintype.card (ParityClass d b) : ℝ)
-
-/-- Decoding error averaged over hidden error and parity-noise states. -/
-def parityGuessErr {d : ℕ} (p e : ℝ) (t : AdaptiveQuery d)
-    (score : List (Fin d × Bool) → ℝ) : ℝ :=
-  (1-p)*((1-e)*uniformTraceScore t 0 score+e*uniformTraceScore t 1 score) +
-    p*((1-e)*(1-uniformTraceScore t 1 score)+e*(1-uniformTraceScore t 0 score))
-
-/-- Average randomized score for the full trace in each parity class. -/
-def fullVectorScore {d : ℕ} (b : ℕ) (score : TraceBits d → ℝ) : ℝ :=
-  (∑ z : ParityClass d b, score z.val) / (Fintype.card (ParityClass d b) : ℝ)
-
-/-- Full-query decoder that estimates the hidden flip by observed parity. -/
-def fullParityGuess {d : ℕ} (z : TraceBits d) : ℝ := if bitParity z=1 then 1 else 0
-
 /-- One coordinate of the two-population coordination replicator. -/
 def coordXVel (γ c x y : ℝ) : ℝ := X x*(γ*y-c)
 
@@ -391,10 +347,67 @@ def extinctionM (k:ℝ) : ℝ := if k≤1/2 then 1 else 1/(2*k)
 /-- Nonlinear small-energy period's limiting angular frequency. -/
 def criticalFrequency (b r k η:ℝ) : ℝ :=
   |r-b| * Real.sqrt (η*M r*X k)
+end PalomarModel
+
+namespace ViramelisIV
+
+/-- A length-d Boolean vector of observable trace coordinates. -/
+def TraceBits (d : ℕ) := Fin d → Bool
+
+/-- Parity of the number of true trace bits. -/
+def bitParity {d : ℕ} (z : TraceBits d) : ℕ :=
+  (∑ i, if z i then 1 else 0) % 2
+
+/-- Finite deterministic binary query tree; each internal node queries a coordinate and selects a branch. -/
+inductive AdaptiveQuery (d : ℕ) where
+  | stop : AdaptiveQuery d
+  | ask : Fin d → AdaptiveQuery d → AdaptiveQuery d → AdaptiveQuery d
+
+def queryDepth {d : ℕ} : AdaptiveQuery d → ℕ
+  | .stop => 0
+  | .ask _ l r => 1+max (queryDepth l) (queryDepth r)
+
+/-- Ordered list of query coordinates and their observed Boolean values along the realized branch. -/
+def observedTrace {d : ℕ} (z : TraceBits d) : AdaptiveQuery d → List (Fin d × Bool)
+  | .stop => []
+  | .ask i l r => (i,z i) :: (if z i then observedTrace z r else observedTrace z l)
+
+/-- Set of distinct coordinates appearing in a realized query transcript. -/
+def seen {d : ℕ} (t : List (Fin d × Bool)) : Finset (Fin d) :=
+  (t.map Prod.fst).toFinset
+
+/-- Boolean trace vectors with a fixed parity. -/
+def ParityClass (d b : ℕ) := {z : TraceBits d // bitParity z = b}
+instance (d b : ℕ) : Fintype (ParityClass d b) := by
+  classical
+  unfold ParityClass TraceBits
+  infer_instance
+
+/-- Average randomized score over a uniformly chosen parity class. -/
+def uniformTraceScore {d : ℕ} (t : AdaptiveQuery d) (b : ℕ)
+    (score : List (Fin d × Bool) → ℝ) : ℝ :=
+  (∑ z : ParityClass d b, score (observedTrace z.val t)) /
+    (Fintype.card (ParityClass d b) : ℝ)
+
+/-- Decoding error averaged over hidden error and parity-noise states. -/
+def parityGuessErr {d : ℕ} (p e : ℝ) (t : AdaptiveQuery d)
+    (score : List (Fin d × Bool) → ℝ) : ℝ :=
+  (1-p)*((1-e)*uniformTraceScore t 0 score+e*uniformTraceScore t 1 score) +
+    p*((1-e)*(1-uniformTraceScore t 1 score)+e*(1-uniformTraceScore t 0 score))
+
+/-- Average randomized score for the full trace in each parity class. -/
+def fullVectorScore {d : ℕ} (b : ℕ) (score : TraceBits d → ℝ) : ℝ :=
+  (∑ z : ParityClass d b, score z.val) / (Fintype.card (ParityClass d b) : ℝ)
+
+/-- Full-query decoder that estimates the hidden flip by observed parity. -/
+def fullParityGuess {d : ℕ} (z : TraceBits d) : ℝ := if bitParity z=1 then 1 else 0
+
+
 end ViramelisIV
 
 namespace PalomarIV
-open ViramelisIV
+open PalomarModel
+open ViramelisIV (TraceBits bitParity AdaptiveQuery observedTrace seen ParityClass uniformTraceScore parityGuessErr fullVectorScore fullParityGuess)
 
 theorem accuracy_formula : ∀ (p q t0 t1 : ℝ),
     accuracy p q t0 t1 =

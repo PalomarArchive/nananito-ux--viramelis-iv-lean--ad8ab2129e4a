@@ -40,9 +40,344 @@ open scoped BigOperators Topology ENNReal
 noncomputable section
 -- Statement binders retain names for comparison; proofs apply the audited theorem verbatim.
 set_option linter.unusedVariables false
-/-! Exact statements proved by the audited development. -/
+/-! Exact statements proved by the audited development. The non-recursive model definitions below are independently repeated for exact structural comparison; every wrapper is checked against the original proof by definitional equality. The original finite query model is retained unchanged. -/
+namespace PalomarModel
+/-- Bayes-optimal equally likely binary-state decoding accuracy from the two conditional observation rows. -/
+def accuracy (p q t0 t1 : ℝ) : ℝ :=
+  (max t0 (1-p-q+t1) + max (p-t0) (q-t1) +
+    max (q-t0) (p-t1) + max (1-p-q+t0) t1) / 2
+
+/-- Onset a of strictly advantageous private information before costs. -/
+def leftThreshold (q : ℝ) : ℝ := 2*(1-q)
+
+/-- Center b of the linked access-gain parabola. -/
+def center (q : ℝ) : ℝ := 3/2-q
+
+/-- Maximum linked access-gain parabola H before costs. -/
+def height (q : ℝ) : ℝ := (q-1/2)^2/2
+
+/-- Four observation probabilities conditional on state zero. -/
+def conditionalRow0 (p q t : ℝ) : Fin 4 → ℝ :=
+  ![t, p-t, q-t, 1-p-q+t]
+
+/-- Four observation probabilities conditional on state one. -/
+def conditionalRow1 (p q t : ℝ) : Fin 4 → ℝ :=
+  ![1-p-q+t, q-t, p-t, t]
+
+/-- Average correctness of a binary decision rule on the four observation pairs. -/
+def decoderAccuracy (p q t0 t1 : ℝ) (rule : Fin 4 → Bool) : ℝ :=
+  (∑ i, if rule i then conditionalRow1 p q t1 i else conditionalRow0 p q t0 i)/2
+
+/-- Replicator factor for verification frequency. -/
+def X (x : ℝ) : ℝ := x*(1-x)
+
+/-- Replicator factor for manipulation intensity. -/
+def M (m : ℝ) : ℝ := m*(1-m)
+
+/-- Net selection payoff on the active quadratic branch. -/
+def activeF (b H c m : ℝ) : ℝ := H-(m-b)^2/2-c
+
+/-- Normal adaptation field on the active-information branch. -/
+def activeB (b k x m : ℝ) : ℝ := 1/2-k*m+x*(m-b)
+
+/-- Normal adaptation field on the inactive-information branch. -/
+def inactiveB (k m : ℝ) : ℝ := 1/2-k*m
+
+/-- Verification frequency at which the active normal field vanishes off the center. -/
+def nullcline (b k m : ℝ) : ℝ := (k*m-1/2)/(m-b)
+
+/-- Lower zero of the active selection payoff. -/
+def rootL (q c : ℝ) : ℝ := center q-Real.sqrt (2*(height q-c))
+
+/-- Upper zero of the active selection payoff. -/
+def rootU (q c : ℝ) : ℝ := center q+Real.sqrt (2*(height q-c))
+
+/-- Accuracy of the rule that retains the first cue at agreement and uses the more likely state at disagreement. -/
+def restrictedDisagreeAccuracy (h0 h1 : ℝ) : ℝ :=
+  ((1-h0)/2+(1-h1)/2+max h0 h1)/2
+
+/-- Incremental fitness for a bundle of complementary traits at assortment rho and frequency z. -/
+def bundledPayoff (γ cx cy ρ z : ℝ) : ℝ :=
+  2*γ*(ρ+(1-ρ)*z)-cx-cy
+
+/-- Decoding loss for public sender depth and listener query budget. -/
+def loss (p eps : ℝ) (d r : ℕ) : ℝ :=
+  if d=0 then 0 else if d ≤ r then eps else p
+
+/-- Sender payoff equals decoding loss less depth cost. -/
+def senderPayoff (p eps α : ℝ) (d r : ℕ) : ℝ :=
+  loss p eps d r-α*d
+
+/-- Listener payoff equals correctness less query cost. -/
+def listenerPayoff (p eps β : ℝ) (d r : ℕ) : ℝ :=
+  1-loss p eps d r-β*r
+
+/-- Restricted-access purchase probability in fee-ceiling units. -/
+def effortDemand (g s : ℝ) : ℝ := max 0 (g-s)
+
+/-- Restored-access purchase probability in fee-ceiling units, with the gross gain quadrupled. -/
+def restoredDemand (g s : ℝ) : ℝ := min 1 (max 0 (4*g-s))
+
+/-- Piecewise-linear sharp lower bound for restored-access demand. -/
+def restorationBound (d : ℝ) : ℝ := max ((16/7)*d) (4*d-3/8)
+
+/-- Positive part of a centered quadratic surplus, representing optional verification. -/
+def optionValue (b h m : ℝ) : ℝ := max 0 (h-(m-b)^2/2)
+
+/-- Nonnegative normalized finite probability weights. -/
+def probabilityVector {A : Type*} [Fintype A] (w : A → ℝ) : Prop :=
+  (∀ a, 0 ≤ w a) ∧ ∑ a, w a = 1
+
+/-- Expected payoff of a pure first-player action against a mixed second player. -/
+def rowValue {A B : Type*} [Fintype B] (W : A → B → ℝ)
+    (v : B → ℝ) (a : A) : ℝ := ∑ b, v b * W a b
+
+/-- Expected payoff of a pure second-player action against a mixed first player. -/
+def colValue {A B : Type*} [Fintype A] (W : A → B → ℝ)
+    (u : A → ℝ) (b : B) : ℝ := ∑ a, u a * W a b
+
+/-- Expected payoff under the product of two finite mixed strategies. -/
+def gameValue {A B : Type*} [Fintype A] [Fintype B] (W : A → B → ℝ)
+    (u : A → ℝ) (v : B → ℝ) : ℝ := ∑ a, u a * rowValue W v a
+
+/-- Weights supported on positive levels, with distinguished level carrying excess mass. -/
+def levelWeights (n : ℕ) (k : Fin (n+2)) (q : ℝ) (i : Fin (n+2)) : ℝ :=
+  (if i=0 then 0 else q) + if i=k then 1-(n+1)*q else 0
+
+theorem dWeightsIndex (n : ℕ) : 1 < n+2 := Nat.succ_lt_succ (Nat.zero_lt_succ n)
+theorem rWeightsIndex (n : ℕ) : n+1 < n+2 := Nat.lt_succ_self (n+1)
+
+/-- Proposed sender distribution at the finite escalation equilibrium. -/
+def dWeights (n : ℕ) (p eps β : ℝ) : Fin (n+2) → ℝ :=
+  levelWeights n ⟨1,dWeightsIndex n⟩ (β/(p-eps))
+
+/-- Proposed listener distribution at the finite escalation equilibrium. -/
+def rWeights (n : ℕ) (p eps α : ℝ) : Fin (n+2) → ℝ :=
+  levelWeights n ⟨n+1,rWeightsIndex n⟩ (α/(p-eps))
+
+/-- Sender payoff matrix for levels 0 through n+1. -/
+def senderMatrix (n : ℕ) (p eps α : ℝ) (d r : Fin (n+2)) : ℝ :=
+  senderPayoff p eps α d.val r.val
+
+/-- Listener payoff matrix for levels 0 through n+1. -/
+def listenerMatrix (n : ℕ) (p eps β : ℝ) (d r : Fin (n+2)) : ℝ :=
+  listenerPayoff p eps β d.val r.val
+
+/-- Both mixed weights are probability distributions and neither pure deviation improves payoff. -/
+def mixedNash {A B : Type*} [Fintype A] [Fintype B] (U V : A → B → ℝ)
+    (u : A → ℝ) (v : B → ℝ) : Prop :=
+  probabilityVector u ∧ probabilityVector v ∧
+  (∀ a, rowValue U v a ≤ gameValue U u v) ∧
+  (∀ b, colValue V u b ≤ gameValue V u v)
+
+/-- Depth-i detectable benefit with geometric decay. -/
+def geometricBenefit (δ θ : ℝ) (i : ℕ) : ℝ := δ*θ^(i-1)
+
+/-- Depth-dependent decoding loss in the local escalation model. -/
+def variableLoss (p : ℝ) (Δ : ℕ → ℝ) (d r : ℕ) : ℝ :=
+  if d=0 then 0 else if d ≤ r then p-Δ d else p
+
+/-- Sender payoff with cumulative depth costs and depth-dependent loss. -/
+def variableSender (p : ℝ) (Δ : ℕ → ℝ) (A : ℕ → ℝ) (d r : ℕ) : ℝ :=
+  variableLoss p Δ d r - A d
+
+/-- Listener payoff with cumulative query costs and depth-dependent loss. -/
+def variableListener (p : ℝ) (Δ : ℕ → ℝ) (B : ℕ → ℝ) (d r : ℕ) : ℝ :=
+  1-variableLoss p Δ d r - B r
+
+/-- Strict optional-purchase indicator, with a fee charged independently of access success. -/
+def demandIndicator (a c m ρ t : ℝ) : ℝ :=
+  if c+t < ρ*max 0 (m-a)/2 then 1 else 0
+
+/-- Strict threshold indicator for a linear type projection. -/
+def projectedDemand (U V lam z : ℝ) : ℝ := if U+lam*V < z then 1 else 0
+
+/-- Weighted sum of optional-verification surpluses. -/
+def finiteOptionValue {I : Type*} [Fintype I] (w b h : I → ℝ) (m : ℝ) : ℝ :=
+  ∑ i,w i*optionValue (b i) (h i) m
+
+/-- Coefficient of log m in the integrated active-strip energy potential. -/
+def potentialA (b r : ℝ) : ℝ := ((r-b)^2-b^2)/b
+
+/-- Coefficient of minus log(1-m) in the integrated active-strip energy potential. -/
+def potentialB (b r : ℝ) : ℝ := ((1-b)^2-(r-b)^2)/(1-b)
+
+/-- Coefficient of log|m-b| in the integrated active-strip energy potential. -/
+def potentialC (b r : ℝ) : ℝ := -(r-b)^2/(b*(1-b))
+
+/-- Ratio m/(b-m) in rescaled shooting time. -/
+def shootingH (b m : ℝ) : ℝ := m/(b-m)
+
+/-- Active normal nullcline expressed using the shooting ratio. -/
+def shootingF (b k m : ℝ) : ℝ := 1/(2*b)+(1/(2*b)-k)*shootingH b m
+
+/-- Binary relative entropy D(p||x) written as a difference of logarithms. -/
+def binaryEntropyGap (p x : ℝ) : ℝ :=
+  p*Real.log p+(1-p)*Real.log (1-p)-p*Real.log x-(1-p)*Real.log (1-x)
+
+/-- Logarithmic primitive of the active-strip potential derivative; real log uses absolute value. -/
+def stripPotential (b r η m : ℝ) : ℝ :=
+  (potentialA b r * Real.log m - potentialB b r * Real.log (1-m) +
+    potentialC b r * Real.log (m-b))/(2*η)
+
+/-- Relative entropy plus potential difference from its root. -/
+def activeEnergy (b r p η : ℝ) (x m : ℝ) : ℝ :=
+  binaryEntropyGap p x + stripPotential b r η m-stripPotential b r η r
+
+/-- Lebesgue length of fees in [0,T] strictly below the surplus. -/
+def uniformFeeArea (T w : ℝ) : ℝ :=
+  (volume (Icc 0 T ∩ Iio w)).toReal
+
+/-- Fraction of a uniform fee interval lying strictly below the surplus. -/
+def uniformFeeRate (T w : ℝ) : ℝ := uniformFeeArea T w/T
+
+/-- Integral of the optional-verification value over encounter types. -/
+def measureOptionValue {I : Type*} [MeasurableSpace I] (μ : Measure I) (b h : I → ℝ) (m : ℝ) : ℝ :=
+  ∫ i, optionValue (b i) (h i) m ∂μ
+
+/-- Logit velocity in the desingularized shooting system. -/
+def shootingG (b H c η m : ℝ) : ℝ := activeF b H c m/(η*M m*(b-m))
+
+/-- Derivative of the rescaled nullcline in manipulation intensity. -/
+def shootingSlope (b k m : ℝ) : ℝ := (1/(2*b)-k)*b/(b-m)^2
+
+/-- Mass of types below a projection threshold, as real-valued measure. -/
+def projectionCurve {I : Type*} [MeasurableSpace I] (μ : Measure I) (U V : I → ℝ)
+    (lam z : ℝ) : ℝ := (μ {i | U i+lam*V i<z}).toReal
+
+/-- Pushforward of the type law restricted to U<1, the responsive types. -/
+def jointResponsiveLaw {I : Type*} [MeasurableSpace I] (μ : Measure I) (U V : I→ℝ) : Measure (ℝ×ℝ) :=
+  Measure.map (fun i=>(U i,V i)) (μ.restrict {i | U i<1})
+
+/-- The two-dimensional space of projected type coordinates. -/
+abbrev GhostPlane := ℝ×ℝ
+
+/-- Linear projection of a type pair for a specified access slope. -/
+def ghostProjection (b : ℝ) (x : GhostPlane) := x.1+b*x.2
+
+/-- Strict sublevel halfspace of the type projection. -/
+def ghostHalfspace (lam z : ℝ) : Set GhostPlane :=
+  {x | ghostProjection lam x<z}
+
+/-- Open feasible type triangle 0<V<U<1. -/
+def ghostTriangle : Set GhostPlane := {x | 0<x.2 ∧ x.2<x.1 ∧ x.1<1}
+
+/-- A nonnegative smooth unit-mass Lebesgue density compactly supported inside the type triangle. -/
+def SmoothTriangleDensity (f : GhostPlane→ℝ) : Prop :=
+  ContDiff ℝ (⊤ : ℕ∞) f ∧ (∀ x,0≤f x) ∧ Integrable f ∧ (∫ x,f x)=1 ∧
+  ∃ K : Set GhostPlane, IsCompact K ∧ K⊆ghostTriangle ∧ ∀ x∉K,f x=0
+
+/-- Absolute target-rate discrepancies between smooth populations matching all measured directions. -/
+def smoothGapSet (star z : ℝ) (ls : List ℝ) : Set ℝ :=
+  {d | ∃ p q : GhostPlane→ℝ, SmoothTriangleDensity p ∧ SmoothTriangleDensity q ∧
+    (∀ lam∈ls, ∀ w : ℝ, (∫ x in ghostHalfspace lam w,p x)=(∫ x in ghostHalfspace lam w,q x)) ∧
+    d=|(∫ x in ghostHalfspace star z,p x)-(∫ x in ghostHalfspace star z,q x)|}
+
+/-- Verification-frequency derivative for a perfect private signal. -/
+def perfectXVel (c x m : ℝ) : ℝ := X x*(m*(1-m)/2-c)
+
+/-- Manipulation-intensity derivative for a perfect private signal. -/
+def perfectMVel (η k x m : ℝ) : ℝ := η*M m*activeB (1/2) k x m
+
+/-- One coordinate of the two-population coordination replicator. -/
+def coordXVel (γ c x y : ℝ) : ℝ := X x*(γ*y-c)
+
+/-- Product of signed deviations from the saddle's coordinates. -/
+def coordProduct (p q : ℝ) (x y : ℝ) : ℝ := (x-p)*(y-q)
+
+/-- Verification-frequency derivative on the active branch. -/
+def activeXVel (b H c x m : ℝ) : ℝ := X x*activeF b H c m
+
+/-- Manipulation-intensity derivative on the active branch. -/
+def activeMVel (b η k x m : ℝ) : ℝ := η*M m*activeB b k x m
+
+/-- Linked-access gross information gain for all manipulation intensities. -/
+def fullGain (a m : ℝ) : ℝ := (1-m)*max 0 (m-a)/2
+
+/-- Net selection payoff including the flat inactive and quadratic active regions. -/
+def fullF (a c m : ℝ) : ℝ := fullGain a m-c
+
+/-- Manipulation derivative in rescaled shooting time. -/
+def shootingW (b k : ℝ) (x m : ℝ→ℝ) (t : ℝ) : ℝ := shootingF b k (m t)-x t
+
+/-- Union of open radius-d/2 intervals around the peak centers. -/
+def disjointPeakIntervals {I : Type*} (b : I→ℝ) (d : ℝ) : Set ℝ :=
+  ⋃ i, Ioo (b i-d/2) (b i+d/2)
+
+/-- Critical value at which both strip roots have zero trace. -/
+def shootingK0 (b : ℝ) : ℝ := 1/(2*b)
+
+/-- Parameter threshold at which the lower equilibrium meets x=1. -/
+def shootingDl (a l : ℝ) : ℝ := 1-a/(2*l)
+
+/-- Boundary saddle manipulation coordinate. -/
+def shootingN (a k : ℝ) : ℝ := a/(2*(1-k))
+
+/-- Shooting connection: starts at the wall tangent, travels with positive rescaled normal velocity, and converges to the boundary saddle. -/
+def criticalConnectionAt (a b l H c η k : ℝ) : Prop :=
+  k∈Ioo (shootingDl a l) (shootingK0 b) ∧ ∃ x m : ℝ→ℝ,
+    Continuous x ∧ Continuous m ∧
+    (m 0=a ∧ x 0=shootingF b k a) ∧
+    (∀ t≥0,0<x t ∧ x t<1) ∧
+    (∀ t>0,m t∈Ioo a (shootingN a k)) ∧
+    (∀ t≥0,HasDerivAt x (X (x t)*shootingG b H c η (m t)) t) ∧
+    (∀ t≥0,HasDerivAt m (shootingW b k x m t) t) ∧
+    (∀ t>0,0<shootingW b k x m t) ∧
+    Tendsto x atTop (𝓝 1) ∧ Tendsto m atTop (𝓝 (shootingN a k))
+
+/-- The parameter of a critical connection when one exists, otherwise zero; uniqueness is proved on the physical domain. -/
+def shootingCriticalParameter (q c η : ℝ) : ℝ := by
+  classical
+  exact if h : ∃ k,criticalConnectionAt (leftThreshold q) (center q) (rootL q c) (height q) c η k
+    then Classical.choose h else 0
+
+/-- Normal velocity inclusion: inactive or active outside the wall, their convex interval at the wall. -/
+def fullFilippovNormal (a b k x m B : ℝ) : Prop :=
+  (m<a → B=inactiveB k m) ∧ (a<m → B=activeB b k x m) ∧
+  (m=a → activeB b k x m ≤ B ∧ B ≤ inactiveB k m)
+
+theorem slidingRealContinuousSMul : ContinuousSMul ℝ ℝ := inferInstance
+
+/-- Periodic solution of the stated one-sided Filippov dynamics with a genuine active excursion and nonzero terminal sliding interval. -/
+def slidingPeriodicSolution (a b _H c k η P : ℝ) (x m B : ℝ→ℝ) : Prop :=
+  0<P ∧ Continuous x ∧ Continuous m ∧
+  (∀ t,x (t+P)=x t ∧ m (t+P)=m t) ∧
+  (∀ t,0<x t ∧ x t<1 ∧ a≤m t ∧ m t<b) ∧
+  (∀ t,@HasDerivWithinAt ℝ _ ℝ _ _ _ slidingRealContinuousSMul x (X (x t)*fullF a c (m t)) (Ioi t) t) ∧
+  (∀ t,@HasDerivWithinAt ℝ _ ℝ _ _ _ slidingRealContinuousSMul m (η*M (m t)*B t) (Ioi t) t) ∧
+  (∀ t,fullFilippovNormal a b k (x t) (m t) (B t)) ∧
+  (m 0=a ∧ x 0=shootingF b k a) ∧
+  (∃ t∈Ioo 0 P,a<m t) ∧ ∃ U∈Ioo 0 P,∀ t∈Icc U P,m t=a
+
+/-- Parameter triple (private-signal accuracy, verification cost, adaptation rate). -/
+abbrev CriticalParams := ℝ×(ℝ×ℝ)
+
+/-- Critical shooting parameter as a function of all three physical parameters. -/
+def jointCriticalParameter (p : CriticalParams) : ℝ := shootingCriticalParameter p.1 p.2.1 p.2.2
+
+/-- Interior trajectories absolutely continuous on every finite future interval, satisfying the full equations and wall inclusion almost everywhere. -/
+def interiorACFilippovAfter (a b c k η s : ℝ) (x m B : ℝ→ℝ) : Prop :=
+  (∀ t≥s,(0<x t ∧ x t<1) ∧ (0<m t ∧ m t<1)) ∧
+  ∀ T≥s,AbsolutelyContinuousOnInterval x s T ∧ AbsolutelyContinuousOnInterval m s T ∧
+    ∀ᵐ t ∂volume,t∈Icc s T →
+      HasDerivAt x (X (x t)*fullF a c (m t)) t ∧
+      HasDerivAt m (η*M (m t)*B t) t ∧ fullFilippovNormal a b k (x t) (m t) (B t)
+
+/-- Open physical parameter domain for imperfect private signals and positive submaximal costs. -/
+def criticalParameterOpenDomain : Set CriticalParams :=
+  {p | 1/2<p.1 ∧ p.1<1 ∧ 0<p.2.1 ∧ p.2.1<height p.1 ∧ 0<p.2.2}
+
+/-- Manipulation coordinate of the extinction limit. -/
+def extinctionM (k:ℝ) : ℝ := if k≤1/2 then 1 else 1/(2*k)
+
+/-- Nonlinear small-energy period's limiting angular frequency. -/
+def criticalFrequency (b r k η:ℝ) : ℝ :=
+  |r-b| * Real.sqrt (η*M r*X k)
+end PalomarModel
+
 namespace PalomarIV
-open ViramelisIV
+open PalomarModel
+open ViramelisIV (TraceBits bitParity AdaptiveQuery observedTrace seen ParityClass uniformTraceScore parityGuessErr fullVectorScore fullParityGuess)
 
 theorem accuracy_formula : ∀ (p q t0 t1 : ℝ),
     accuracy p q t0 t1 =

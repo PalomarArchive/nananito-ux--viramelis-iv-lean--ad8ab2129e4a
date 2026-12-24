@@ -6,7 +6,7 @@ This is a substantive Lean formalization of the mathematical models in Sections 
 
 ## Independent comparison surface
 
-The 48 declarations below are stated in `Challenge.lean`, which imports only Lean/Mathlib and gives the relevant mathematical definitions independently. The matching declarations in `Solution.lean` invoke the audited proofs, with identical hypotheses and conclusions. The deliberate statement holes occur only in Challenge; no proof imports it. The remaining supporting theorems are provided in the main development and audited by `AuditAll.lean`.
+The 48 declarations below are stated in `Challenge.lean`, which imports only Lean/Mathlib and gives the relevant mathematical definitions independently. The matching declarations in `Solution.lean` invoke the audited proofs, with identical hypotheses and conclusions. For deterministic structural comparison, the non-recursive model definitions are repeated independently in both files under `PalomarModel` in the same declaration order. The original finite query model is retained under `ViramelisIV` and independently defined in Challenge. Each Solution wrapper type-checks directly against its original audited theorem by definitional equality; no hypotheses or conclusions are weakened. The deliberate statement holes occur only in Challenge; no proof imports it. The remaining supporting theorems are provided in the main development and audited by `AuditAll.lean`.
 
 | Paper section | Compared declaration | Exact mathematical scope |
 |---|---|---|
@@ -70,6 +70,8 @@ The 48 declarations below are stated in `Challenge.lean`, which imports only Lea
 The publication's contextual narrative, historical interpretation, literature claims, reported third-party studies and proposed research protocol are outside the formal comparison. Supporting mathematical results beyond the 48 named declarations are included in the audited code, but they are not separately asserted to be registered.
 
 ## Reproduce
+
+Use the repository source at the recorded commit. The separately included `Viramelis_IV_Publication_Verified_48.zip` preserves the earlier locally verified snapshot, before the manifest and structural-comparison packaging refinements.
 
 Lean `4.36.0`, Mathlib commit `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`.
 
