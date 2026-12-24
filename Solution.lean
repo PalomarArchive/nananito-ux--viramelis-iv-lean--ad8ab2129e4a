@@ -13,6 +13,7 @@ public import CoordinationClassification
 public import CriticalParameterLimit
 public import ArticleCriticalDerivative
 public import ACAttractingCycle
+public import ACLowerCycleOrOther
 public import ACUpperAttracting
 public import ACLowerAttractingComplete
 public import ArticleJointCriticalSmooth
@@ -40,7 +41,7 @@ open scoped BigOperators Topology ENNReal
 noncomputable section
 -- Statement binders retain names for comparison; proofs apply the audited theorem verbatim.
 set_option linter.unusedVariables false
-/-! Exact statements proved by the audited development. The non-recursive model definitions below are independently repeated for exact structural comparison; every wrapper is checked against the original proof by definitional equality. The original finite query model is retained unchanged. -/
+/-! Exact statements proved by the audited development. The non-recursive model definitions below are independently repeated for exact structural comparison; the wrappers use the original proofs by definitional equality, with explicit population integrability premises and an additional phase-agreement proof for local cycle capture. The original finite query model is retained unchanged. -/
 namespace PalomarModel
 /-- Bayes-optimal equally likely binary-state decoding accuracy from the two conditional observation rows. -/
 def accuracy (p q t0 t1 : ℝ) : ℝ :=
@@ -563,8 +564,32 @@ theorem article_ac_attracting_cycle : ∀ (q c η k : ℝ)
     ∃ (P : ℝ) (Y N C : ℝ→ℝ),slidingPeriodicSolution a b (height q) c k η P Y N C ∧
       ∀ s,∃ r>0,∀ (x m B : ℝ→ℝ),interiorACFilippovAfter a b c k η s x m B →
         |x s-Y s|<r → |m s-N s|<r →
-        ∃ T>s, m T=a ∧ x T=(1/2-k*a)/(b-a) ∧ ∀ t≥T,x (t+P)=x t ∧ m (t+P)=m t := by
-  exact @ViramelisIV.article_ac_attracting_cycle
+        ∃ T>s, m T=a ∧ x T=(1/2-k*a)/(b-a) ∧
+          (∀ t≥T,x (t+P)=x t ∧ m (t+P)=m t) ∧
+          (∀ t≥T,x t=Y (t-T) ∧ m t=N (t-T)) := by
+  intro q c η k hq hq1 hc hH hη hk
+  dsimp only
+  let a := ViramelisIV.leftThreshold q
+  let b := ViramelisIV.center q
+  obtain ⟨ha,ha1,hb,hb1,hab,hk0,hI⟩ :=
+    ViramelisIV.article_cycle_parameter_signs q c η k hq hq1 hc hH hη hk
+  obtain ⟨P,Y,N,C,hper,hcap⟩ :=
+    ViramelisIV.article_ac_attracting_cycle q c η k hq hq1 hc hH hη hk
+  refine ⟨P,Y,N,C,hper,?_⟩
+  intro s
+  obtain ⟨r,hr,hnear⟩ := hcap s
+  refine ⟨r,hr,?_⟩
+  intro x m B hsol hx hm
+  obtain ⟨T,hT,hmT,hxT,hperiod⟩ := hnear x m B hsol hx hm
+  have hY0 : Y 0=(1/2-k*a)/(b-a) :=
+    hper.2.2.2.2.2.2.2.2.1.2.trans (ViramelisIV.shootingF_at_tangent a b k hb hab)
+  have hN0 : N 0=a := hper.2.2.2.2.2.2.2.2.1.1
+  have href := ViramelisIV.right_periodic_shift a b (ViramelisIV.height q) c k η P T Y N C ha hb1 hper
+  have hmatch := ViramelisIV.ac_matches_right_filippov a b c k η T x m B
+    (fun t=>Y (t-T)) (fun t=>N (t-T)) (fun t=>C (t-T)) ha hab ⟨hb,hb1⟩ hη
+    (ViramelisIV.ac_filippov_after_mono a b c k η s T x m B hsol hT.le) href
+    (by rw [sub_self,hY0]; exact hxT) (by rw [sub_self,hN0]; exact hmT)
+  exact ⟨T,hT,hmT,hxT,hperiod,hmatch⟩
 
 #print axioms PalomarIV.article_ac_attracting_cycle
 
@@ -670,17 +695,23 @@ theorem measure_restoration_envelope : ∀ {I J:Type*} [MeasurableSpace I] [Meas
 #print axioms PalomarIV.measure_restoration_envelope
 
 theorem measure_uniform_fee_rate : ∀ {I : Type*} [MeasurableSpace I] (μ : Measure I)
-    (v : I → ℝ) (T : ℝ) (hT : 0<T) (hv : ∀ i, 0≤v i ∧ v i≤T),
+    [IsProbabilityMeasure μ]
+    (v : I → ℝ) (T : ℝ) (hT : 0<T) (hv : ∀ i, 0≤v i ∧ v i≤T)
+    (hint : Integrable v μ),
     (∫ i,uniformFeeRate T (v i) ∂μ)=(∫ i,v i ∂μ)/T := by
-  exact @ViramelisIV.measure_uniform_fee_rate
+  intro I _ μ _ v T hT hv _
+  exact ViramelisIV.measure_uniform_fee_rate μ v T hT hv
 
 #print axioms PalomarIV.measure_uniform_fee_rate
 
 theorem measure_linked_fee_invasion : ∀ {I : Type*} [MeasurableSpace I] (μ : Measure I)
-    (a c : I → ℝ) (m κ : ℝ) (ha : ∀ i, 0≤a i) (hc : ∀ i, 0≤c i) (hm : 0≤m ∧ m≤1),
+    [IsProbabilityMeasure μ]
+    (a c : I → ℝ) (m κ : ℝ) (ha : ∀ i, 0≤a i) (hc : ∀ i, 0≤c i) (hm : 0≤m ∧ m≤1)
+    (hint : Integrable (fun i => optionValue ((1+a i)/2) ((1-a i)^2/8-c i) m) μ),
     κ < measureOptionValue μ (fun i => (1+a i)/2) (fun i => (1-a i)^2/8-c i) m ↔
       8*κ < ∫ i, uniformFeeRate (1/8) (optionValue ((1+a i)/2) ((1-a i)^2/8-c i) m) ∂μ := by
-  exact @ViramelisIV.measure_linked_fee_invasion
+  intro I _ μ _ a c m κ ha hc hm _
+  exact ViramelisIV.measure_linked_fee_invasion μ a c m κ ha hc hm
 
 #print axioms PalomarIV.measure_linked_fee_invasion
 

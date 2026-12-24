@@ -542,7 +542,9 @@ theorem article_ac_attracting_cycle : ∀ (q c η k : ℝ)
     ∃ (P : ℝ) (Y N C : ℝ→ℝ),slidingPeriodicSolution a b (height q) c k η P Y N C ∧
       ∀ s,∃ r>0,∀ (x m B : ℝ→ℝ),interiorACFilippovAfter a b c k η s x m B →
         |x s-Y s|<r → |m s-N s|<r →
-        ∃ T>s, m T=a ∧ x T=(1/2-k*a)/(b-a) ∧ ∀ t≥T,x (t+P)=x t ∧ m (t+P)=m t := by sorry
+        ∃ T>s, m T=a ∧ x T=(1/2-k*a)/(b-a) ∧
+          (∀ t≥T,x (t+P)=x t ∧ m (t+P)=m t) ∧
+          (∀ t≥T,x t=Y (t-T) ∧ m t=N (t-T)) := by sorry
 
 theorem ac_upper_attracting_complete : ∀ (x m B : ℝ→ℝ) (s q η k c : ℝ)
     (hq : 1/2<q) (hq1 : q<1) (hc0 : 0<c) (hH : c<height q)
@@ -616,11 +618,15 @@ theorem measure_restoration_envelope : ∀ {I J:Type*} [MeasurableSpace I] [Meas
     0≤d1+d2 ∧ d1+d2≤27/80 ∧ restorationBound (d1+d2)≤e1+e2 := by sorry
 
 theorem measure_uniform_fee_rate : ∀ {I : Type*} [MeasurableSpace I] (μ : Measure I)
-    (v : I → ℝ) (T : ℝ) (hT : 0<T) (hv : ∀ i, 0≤v i ∧ v i≤T),
+    [IsProbabilityMeasure μ]
+    (v : I → ℝ) (T : ℝ) (hT : 0<T) (hv : ∀ i, 0≤v i ∧ v i≤T)
+    (hint : Integrable v μ),
     (∫ i,uniformFeeRate T (v i) ∂μ)=(∫ i,v i ∂μ)/T := by sorry
 
 theorem measure_linked_fee_invasion : ∀ {I : Type*} [MeasurableSpace I] (μ : Measure I)
-    (a c : I → ℝ) (m κ : ℝ) (ha : ∀ i, 0≤a i) (hc : ∀ i, 0≤c i) (hm : 0≤m ∧ m≤1),
+    [IsProbabilityMeasure μ]
+    (a c : I → ℝ) (m κ : ℝ) (ha : ∀ i, 0≤a i) (hc : ∀ i, 0≤c i) (hm : 0≤m ∧ m≤1)
+    (hint : Integrable (fun i => optionValue ((1+a i)/2) ((1-a i)^2/8-c i) m) μ),
     κ < measureOptionValue μ (fun i => (1+a i)/2) (fun i => (1-a i)^2/8-c i) m ↔
       8*κ < ∫ i, uniformFeeRate (1/8) (optionValue ((1+a i)/2) ((1-a i)^2/8-c i) m) ∂μ := by sorry
 

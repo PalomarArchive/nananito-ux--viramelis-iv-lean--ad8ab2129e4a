@@ -8,10 +8,11 @@ project:
     queries, measurable population laws and optional verification payoffs.
     The actual unique sliding-cycle threshold is proved infinitely differentiable
     in the three physical parameters, with a strictly positive cost derivative.
-    Actual minimal-period nonlinear orbits, finite-time local capture of a sliding
-    cycle, both identification and nonidentification of responsive population
+    Actual minimal-period nonlinear orbits, finite-time wall tangency and exact
+    phase-shift agreement with the exhibited sliding cycle, both identification and nonidentification of responsive population
     types, the sharp grid error, and the sharp restored-access demand envelope
-    are included. The compared declarations carry their precise model premises.
+    are included. The population fee claims assume integrable surplus under a
+    probability measure. The compared declarations carry their precise model premises.
     This is not a formalization of the historical interpretation or a report of
     an empirical experiment.
   authors: ["Viktor Diakin"]
